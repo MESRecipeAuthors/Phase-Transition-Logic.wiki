@@ -10,4 +10,17 @@
 * Values in the templates are just test values.
 
 # BOE
+* The pH_Meter and Conductivity_Meter are always BOE line items 100 and 101, respectively. This is because the CheckInEquipment phase has to point to a specific BOE reference number. 
+* Transfer Line (in PR_TEMP_011 / Pool Adjustment) has a count of 4. 1 transfer line is checked in at a time (up to 4). 
+    * Note in the CheckInEquipment phase to enable only 1 to be checked in (instead of the total quantity), no BOE line item is checked in the phase. This requires operations to select the transfer line equipment from the BOE list each time.
+
+# BOT
+* Not updated by Basecamp (it is fixed to the recipe)
+* Retention Flag prints out a different label, and segregates sum of volumes in the sample collection phase (1 sum for retain, 1 sum for non-retain). 
+* Not receiving sample data back, only taking the samples.
+
+***
+
+
+
 
