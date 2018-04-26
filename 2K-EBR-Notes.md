@@ -66,7 +66,7 @@ PAA_OP (PH ADJUSTMENT)
     * Example: PR_TEMP_011_PAA_OP, Forward Mix Time
 **[?] What is the function of PTL before Calculate Pool Volume**
 
-CON_OP (WATER CONDO ADJUSTMENT)
+# CON_OP (WATER CONDO ADJUSTMENT)
 ## Function
 * Optional filter steps depending on Addition Method **[?] Why is Additions Method and Operator instruction if not updated the drop down (only the Instructions?)**
 * Has standard Exception loop for port steaming temperature check **[?] Look into PTL for setting room temperature / 2-8C expiration and retest, in last row of PFC**
