@@ -24,18 +24,11 @@
 ## Function
 * Get info from previous recipe. DisplayLotAttributes, then RecordLotAttributes with values which need to be carried over + new values to be entered (Pool volume).
 * Verify each buffer -> record tank # -> record temp. This flow repeated for up to 4 buffers. There is PTL  in arrow to each which does not open if the BOM line item is "N/A"
-## Notable Code
-* Used in Verify Buffer Prereq, used to not open the phase if value is "N/A".
-`(Accessor.StringVariable("@UP.BOMBase.Sequence.3.ItemID", "N/A") != "N/A"); `
-* Used to update data lines with new / execution values
-    ```
-    PFC pfc = new PFC(Accessor.ParentGUID);
-    pfc.UpdateInstructionDatalines(Accessor.DestinationGUID, Instr, false);
-    ```
 ## Notes
 * DisplayLotAttributes phase prereq input the material ID / item number into the phase. This is needed because the DisplayLotAttributes phase does not carry the item number (only the batch ID / container). 
 
-
+# EQS_OP (EQUIPMENT PREP)
+## Function
 
 
 
