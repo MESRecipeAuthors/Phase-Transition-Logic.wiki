@@ -60,11 +60,17 @@
 PAA_OP (PH ADJUSTMENT)
 ## Function
 * First PTL initializes variables
-* Options to install additions filter or not
+* Option to install additions filter or not
 * Choose titrant option and do Forward (base) addition or Back (acid addition). Can repeat additions as needed
 * There is PTL to enforce first addition is 15-30 mix time, but subsequent additions are 5-15min mix. 
     * Example: PR_TEMP_011_PAA_OP, Forward Mix Time
 **[?] What is the function of PTL before Calculate Pool Volume**
+
+CON_OP (WATER CONDO ADJUSTMENT)
+## Function
+* Optional filter steps depending on Addition Method **[?] Why is Additions Method and Operator instruction if not updated the drop down (only the Instructions?)**
+* Has standard Exception loop for port steaming temperature check **[?] Look into PTL for setting room temperature / 2-8C expiration and retest, in last row of PFC**
+## Notes
 
 
 
