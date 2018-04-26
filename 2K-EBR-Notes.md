@@ -29,6 +29,43 @@
 
 # EQS_OP (EQUIPMENT PREP)
 ## Function
+* Allows for recording of information for 0->4 transfer lines
+* Signoffs for fit for use and pre-use activity. View SOPs aligned with each of these activities.
+* In CheckInEquipment phase, no line items are selected in order for operators to be able to enter "custom" quantity (up to 4). [Refer to BOE section](https://github.com/MESRecipeAuthors/Phase-Transition-Logic/wiki/2K-EBR-Notes/_edit#boe)
+* RecordLotAttribute phases is used to record the Log UI and Clean Exp Date. 
+## Notes
+* There is PTL to update the attribute names being recorded every time the transfer line loop is repeated. 
+
+# PS_OP (PROCESS SUMMARY)
+## Function
+* Displays variable recipe data in a user friendly way. The PTL pulls in variables and creates a SQL table, which the FlexibleDataGrid phases pull from and display as needed. 
+## Notes
+*PTL is split over multiple lines, due to the character limitation of a single PTL block
+
+# SDC_OP (CONFIRM SAMPLE DELIVERY)
+## Function
+* Operation only opens if BOV variable "QCIP Pool Samp Req" == "IS". This operation is performed AFTER the QPLS_OP (QC POOL SAMPLING)
+* There are Boolean variables "SAMPLING Take Samples Completed" and "SAMPLING Samples Delivered" variables which switch from false to true depending on the actions done. Once samples are delivered, the operation ends. **[?] What is the function of the End Sample Delivery**
+
+# REP_OP (EXCESS POOL REMOVAL)
+## Function
+* Operation only opens if BOV variable "Excess Pool Removal" == "IS"
+* Retrieves Protein concentration from LIMS tables (code inside the FlexDataGrid SQL)
+    *PM_IPT_SAMPLE (LIMS)
+    *MM_LOT_UDA_ST (POMS)
+* Uses Protein Concentration to calculate maximum load volume
+* Gets Pool Volume from data table **[?] Where does the Pool Volume in L come from?**
+* Label and store excess pool (if necessary)
+
+PAA_OP (PH ADJUSTMENT)
+## Function
+* First PTL initializes variables
+* Options to install additions filter or not
+* Choose titrant option and do Forward (base) addition or Back (acid addition). Can repeat additions as needed
+* There is PTL to enforce first addition is 15-30 mix time, but subsequent additions are 5-15min mix. 
+    * Example: PR_TEMP_011_PAA_OP, Forward Mix Time
+**[?] What is the function of PTL before Calculate Pool Volume**
+
 
 
 
