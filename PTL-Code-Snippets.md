@@ -3,31 +3,34 @@
 * Special variables for automatically summing additions against a BOM line item. **[?] I thought this was for addition groups, is it?'
     * For example: 'Ref_2_TotalAddedQuantity' gets the total added quantity of reference 2. Can be found in PR_TEMP_011_PAA_OP, Additions Method.
 * Good practice to initialize variables to 0 at start of operation, so future PTL does not return "null" if the variable is not used/updated. Example: PR_TEMP_011_PAA_OP, Additions Method (Forward Addition.Ref_2_TotalAddedQty)
-
-* Used to update data lines with new / execution values
-    ```csharp
-    PFC pfc = new PFC(Accessor.ParentGUID);
-    pfc.UpdateInstructionDatalines(Accessor.DestinationGUID, Instr, false);
-    ```
-* Used in Verify Buffer Prereq, used to not open the phase if value is "N/A".
-    `(Accessor.StringVariable("@UP.BOMBase.Sequence.3.ItemID", "N/A") != "N/A"); `
-    * This code is used instead of the standard catch statement "System.Diagnostics....". There is no chance that the variable will be anything other than N/A or not N/A, so this code covers all scenarios.
-
-* The use of "Sequence" instead of "Reference" numbers minimizes potential errors. The Sequence Number is the order of addition to the BOM, so rarely changes. Reference Number is the sequence in the list, so can change if a line item is inserted/deleted.
-    ```
-    @UP.BOMBase.Sequence.2.ItemID
-    ```
-* Standard PTL for after an OperatorInstruction phase. Forces operator to repeat phase if "Select one of the following:" is chosen.
-    ```
-    return (Accessor.IsComplete() && Accessor.IntVariable("Parent.Transfer Lines Option.OperatorResponse")==1);
-    ```
-* ViewDocument phases for SOPs open at determined part of the operation and are repeatable until the operation closes. They use standard VB '.IsComplete()' PTL.
-
 * DateOnly variable type enforces only Date to be entered (without timestamp)
+
+
+# PTL Examples / Snippets
+
+## Used to update data lines with new / execution values
+```csharp
+PFC pfc = new PFC(Accessor.ParentGUID);
+pfc.UpdateInstructionDatalines(Accessor.DestinationGUID, Instr, false);
+```
+
+## Used in Verify Buffer Prereq, used to not open the phase if value is "N/A".
+`(Accessor.StringVariable("@UP.BOMBase.Sequence.3.ItemID", "N/A") != "N/A"); `
+* This code is used instead of the standard catch statement "System.Diagnostics....". There is no chance that the variable will be anything other than N/A or not N/A, so this code covers all scenarios.
+
+## The use of "Sequence" instead of "Reference" numbers minimizes potential errors. The Sequence Number is the order of addition to the BOM, so rarely changes. Reference Number is the sequence in the list, so can change if a line item is inserted/deleted.
+```csharp
+@UP.BOMBase.Sequence.2.ItemID
+```
+## Standard PTL for after an OperatorInstruction phase. Forces operator to repeat phase if "Select one of the following:" is chosen.
+```csharp
+return (Accessor.IsComplete() && Accessor.IntVariable("Parent.Transfer Lines Option.OperatorResponse")==1);
+```
+## ViewDocument phases for SOPs open at determined part of the operation and are repeatable until the operation closes. They use standard VB '.IsComplete()' PTL.
 
 * To change the name of an attribute in the next RecordLotAttributes phase depending on a counter. From PR_TEMP_011_EQS_OP, Record TL Information.
 **[?]Ask Martin why initialize as T31 Record TL info, and why use ^ in string format?**
-```
+```csharp
 if(Accessor.IsComplete())
 {
    string ptlLogicArea = "T31 Record TL Info";
@@ -56,7 +59,7 @@ if(Accessor.IsComplete())
 }
 else return false;
 ```
-* To add to a counter
+## To add to a counter
 ```
   {
      int TLCount = Accessor.IntVariable("Parent.TL Counter", 1);
@@ -66,7 +69,7 @@ else return false;
   else
      return false;
 ```
-* Process summary code (From PR_TEMP_011_EQS_OP)
+## Process summary code (From PR_TEMP_011_EQS_OP)
 ```csharp
 /* Logic to establich paramters, pull from BOV. Setting up to a database insert*/
 Action<IDbCommand, string, object> AddPar = (cmd, parID, val) =>  
@@ -211,12 +214,12 @@ catch(Exception exc)
 return true;
 ```
 
-* Using Boolean Variables (BoolVariable). From PR_TEMP_011_SDC_OP
-```
+## Using Boolean Variables (BoolVariable). From PR_TEMP_011_SDC_OP
+```csharp
 if (Accessor.BoolVariable("Top.SAMPLING Take Samples Completed", false) &! Accessor.BoolVariable("Top.SAMPLING Samples Delivered", false))
 ```
 
-* Set variable from previous FlexDataGrid query (from PR_TEMP_011_REP_OP, Calculate Max Load Volume)
+## Set variable from previous FlexDataGrid query (from PR_TEMP_011_REP_OP, Calculate Max Load Volume)
 ```csharp
 if (Accessor.IsComplete())
 {
@@ -244,7 +247,7 @@ if (Accessor.IsComplete())
 return false;
 ```
 
-* Get variable from database **[?] how does this code work again?** (from PR_TEMP_011_REP_OP, Calculate Removal Volume)
+## Get variable from database **[?] how does this code work again?** (from PR_TEMP_011_REP_OP, Calculate Removal Volume)
 ```csharp
 if(Accessor.IsComplete())
 { 
@@ -271,6 +274,111 @@ if(Accessor.IsComplete())
          return true;
      } 
    }
+}
+return false;
+```
+## Set different mix times depending if first pH adjustment or the subsequent ones (from PR_TEMP_011_CONB, Forward Mix Time)
+```csharp
+if (Accessor.IsComplete())
+{
+  try
+    {
+    int AddCount = Accessor.IntVariable("Parent.Forward Adjustment Complete.AddCount", 0);
+    if (AddCount > 0)
+      {
+        double DevMin = 5;
+        double DevMax = 15;
+        string Instr = String.Format("Additions performed so far: {0}. Subsequent Additions Mix Time Action Limit(s): < 5 or > 15 minutes", AddCount);
+        Accessor.SetObjectReference("Parent.Forward Mix Time.Instructions", "String", Instr); 
+        Accessor.SetObjectReference("Parent.Forward Mix Time.Target Value", "Number", DevMin);
+        Accessor.SetObjectReference("Parent.Forward Mix Time.Deviation Minimum", "Number", DevMin);
+        Accessor.SetObjectReference("Parent.Forward Mix Time.Deviation Maximum", "Number", DevMax);
+
+        PFC pfc = new PFC(Accessor.ParentGUID);
+        pfc.UpdateInstructionDatalines(Accessor.DestinationGUID, Instr, false); 
+ 
+        return true;
+      }
+    else
+      {
+        double DevMin = 15;
+        double DevMax = 30;
+        string Instr = String.Format("First Addition. Initial Addition Mix Time Action Limit(s): < 15 or > 30 minutes");
+        Accessor.SetObjectReference("Parent.Forward Mix Time.Instructions", "String", Instr); 
+        Accessor.SetObjectReference("Parent.Forward Mix Time.Target Value", "Number", DevMin);
+        Accessor.SetObjectReference("Parent.Forward Mix Time.Deviation Minimum", "Number", DevMin);
+        Accessor.SetObjectReference("Parent.Forward Mix Time.Deviation Maximum", "Number", DevMax);
+
+        PFC pfc = new PFC(Accessor.ParentGUID);
+        pfc.UpdateInstructionDatalines(Accessor.DestinationGUID, Instr, false); 
+ 
+        return true;
+      }
+
+    }
+    catch(Exception ex)
+    {
+    System.Diagnostics.Trace.WriteLine(String.Format("Error in PTL Logic - {0} \r \n {1}","PTLLogicArea",ex.ToString()));
+    return false;
+   }
+}
+return false;
+``` 
+## Create and pull from Data Table 
+* **[?] What is the use of this?**
+```csharp
+if (Accessor.IsComplete())
+{
+  try
+  { 
+     double PoolVolBom = 0;
+
+     double PoolVolRep = Accessor.NumberVariable("parent.parent.EXCESS POOL REMOVAL.Record Pool Remaining.RecordValue",0);
+     System.Diagnostics.Trace.WriteLine(String.Format("Volume retrieved at start from REP is {0}", PoolVolRep));
+
+     String Product = Accessor.StringVariable("@Batch.Product");
+     String Lot = Accessor.StringVariable("@Batch.PredefinedLot");
+     String Attr = "Pool Volume in L";
+
+     DataTable dtbReturn = new DataTable();
+     using (Db db = new Db())
+       {
+         string whereClause = "LOT_ID = '" + Lot + "' AND MATERIAL_ID = '" + Product + "' AND ATTRIBUTE = '" + Attr + "'";
+         dtbReturn = db.LotUdaValueDataCollection.GetAsDataTable(whereClause, ""); 
+ 
+         if (dtbReturn == null || dtbReturn.Rows.Count == 0)
+           {
+              System.Diagnostics.Trace.WriteLine("Lot UDA Value Data Collection did NOT have the value using clause " + whereClause); 
+              return false;
+           } 
+          else         
+           {
+              PoolVolBom= Convert.ToDouble(dtbReturn.Rows[0]["VALUE"]); 
+              System.Diagnostics.Trace.WriteLine(String.Format("Volume of {0} retrieved from BOM RLA.", PoolVolBom));
+           } 
+        }
+ 
+     double PoolVol = 0;
+     if (PoolVolBom >= PoolVolRep) {PoolVol = PoolVolRep;}  else {PoolVol = PoolVolBom;}
+
+     Accessor.SetVariable("Parent.Pool Volume", PoolVol);
+
+    string pHorCondo = Accessor.StringVariable("@UP.BOVBase.Item.1st Adj pH or Condo.BaseCamp Variable.Target String","");
+
+    string Instr = String.Format("Calculate the {0} adjusted pool volume.", pHorCondo);
+
+    Accessor.SetObjectReference("Parent.Calculate Pool Volume.Instructions", "String", Instr); 
+
+    PFC pfc = new PFC(Accessor.ParentGUID);
+    pfc.UpdateInstructionDatalines(Accessor.DestinationGUID, Instr, false); 
+
+    return true;
+  }
+  catch(Exception exc)
+  {
+    System.Diagnostics.Trace.WriteLine(String.Format("Error in Calculating Pool Volume - {0}", exc.ToString()));
+    return false;
+  }
 }
 return false;
 ```
