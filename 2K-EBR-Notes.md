@@ -1,3 +1,4 @@
+# PR_TEMP_011 (Pool Adjustment)
 # BOM
 * Have to use actual water numbers (PW / WFI) for the BOM. Cant use addition groups. AddUtility phase needs to have hardcoded number to pull the drop list. 
 * The "TEMP" line items in the BOM will be replaced by Basecamp values
@@ -71,6 +72,57 @@ PAA_OP (PH ADJUSTMENT)
 * Optional filter steps depending on Addition Method **[?] Why is Additions Method and Operator instruction if not updated the drop down (only the Instructions?)**
 * Has standard Exception loop for port steaming temperature check **[?] Look into PTL for setting room temperature / 2-8C expiration and retest, in last row of PFC**
 ## Notes
+
+# CONB_OP (BUFFER CONDO ADJUSTMENT)
+## Function
+* Similar to WATER CONDO ADJUSTMENT
+
+# QPLS_OP (QC POOL SAMPLING)
+## Function
+* OP only opens if BOV variable set to IS
+* **[?] what is the difference between SampleCollection and ComplexSampleCollection?
+* "SAMPLING Take Samples Completed" variable changed to "true" after Take Samples phase
+
+# PV_OP (POOL VOLUME)
+## Function
+* Paths with or without Level Indicator. If "No", then use scale to get volume
+* **[?] Why use data table for prereq to Calculate Pool Weight?
+
+***
+# PR_TEMP_002 (Single Bind and Elute Chromatography)
+# SS1_OP (SKID SETUP1)
+## Function
+* Choose water quality, determines rinse phase that opens
+* Choose sampling or not (asks if first run of the campaign or not)
+** If first run, bypass sample / mock equilibration steps **[?] Why?**
+* **[?] Why update dataline 8 before take sample phase?
+* **[?] Why is SKID SETUP2 dynamic and 1 and 3 are not?
+
+# SS3_OP (SKID SETUP3)
+## Function
+* Choose water selection directly (WFI or PW)
+* Load/initiate automation recipe
+* Prime Buffer FlexAddMaterial steps, skips phase if corresponding BOM sequence number is "N/A"
+
+# DF_OP (DEPTH FILTER)
+## Function
+* Only opens if 'Load Pref Item' variable is not "N/A"
+* Choose if using Load Filter along or along with Depth Filter **[?] Why is there a non-depth filter option in the "DEPTH FILTER operation"**
+    * **[?]Why have 2 options if both 2 and 3 follow the same path**
+* Automated or Offline flows for Housing flushes
+* **[?] why update the data lines in Record Flow Rate OP **
+
+* PRI_OP (PRIMING)
+## Function
+* Prime all filter housings and column inlet
+
+* EQUI_OP (EQUILIBRATE)
+## Function
+* Check-in and standardize pH and Condo meters
+    * Opens Create Exception phases if operator enters in expired expiration date
+* **[?] If 3 VB arrows go into 1, is this equivalent to an AND or an OR statement?**
+* Only do Sample Equilibration if 2nd run or greater of the campaign (per choice made in SKID SETUP1) **[?] Why?**
+ 
 
 
 
