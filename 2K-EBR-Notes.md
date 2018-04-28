@@ -112,18 +112,31 @@ PAA_OP (PH ADJUSTMENT)
 * Automated or Offline flows for Housing flushes
 * **[?] why update the data lines in Record Flow Rate OP **
 
-* PRI_OP (PRIMING)
+# PRI_OP (PRIMING)
 ## Function
 * Prime all filter housings and column inlet
 
-* EQUI_OP (EQUILIBRATE)
+# EQUI_OP (EQUILIBRATE)
 ## Function
 * Check-in and standardize pH and Condo meters
     * Opens Create Exception phases if operator enters in expired expiration date
 * **[?] If 3 VB arrows go into 1, is this equivalent to an AND or an OR statement?**
 * Only do Sample Equilibration if 2nd run or greater of the campaign (per choice made in SKID SETUP1) **[?] Why?**
  
+# QLS_OP (QC LOAD SAMPLING)
+## Function
+* Start mixing, then take sample
 
+# LSU_OP (LOAD SETUP)
+## Function
+* Choose if load line needs to be drained or not
+* If "Pool Bag Item" BOV variable is "N/A", then vent tank. **[?]Why?**
+
+# LPRE_OP (LOAD PREP)
+## Function
+* OP only opens if "Pool Bag Item" BOV variable is not "N/A" **[?] How does the recipe proceed if it is "N/A"?**
+
+# LWE_OP (LOAD WASH ELUTION)
 
 
 
